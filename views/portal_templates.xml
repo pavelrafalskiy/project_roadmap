@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_side_content_profile_link" inherit_id="portal.side_content">
+        <xpath expr="//h5" position="replace">
+            <h5 class="mb-0">
+                <a href="/my/profile" class="text-decoration-none text-reset">
+                    <t t-out="user_id.name"/>
+                </a>
+            </h5>
+        </xpath>
+    </template>
+
+    <template id="user_dropdown_profile_link" inherit_id="portal.user_dropdown">
+        <xpath expr="//a[@href='/my/home']" position="replace">
+            <a href="/my/profile" role="menuitem" class="dropdown-item ps-3">
+                <i class="fa fa-fw fa-user-circle me-1 small text-primary text-primary-emphasis"/> My Profile
+            </a>
+        </xpath>
+    </template>
+
+    <template id="portal_my_home_roadmap" name="Show Votes" inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <div class="o_portal_index_card col-md-6 order-2">
+                <a href="/my/votes" title="Roadmap Votes" class="d-flex gap-2 gap-md-3 py-3 pe-2 px-md-3 h-100 rounded text-decoration-none bg-100">
+                    <div class="o_portal_icon d-block align-self-start">
+                        <i class="fa fa-thumbs-up fa-3x text-primary" role="img" aria-label="Votes" title="Votes"/>
+                    </div>
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="mt-0 mb-1 fs-5 fw-normal lh-1 d-flex gap-2">
+                            <span>Watchlist</span>
+                            <span class="badge bg-secondary text-light align-self-start" t-out="vote_count"/>
+                        </div>
+                        <div class="opacity-75">
+                            Track features you supported
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="portal_my_votes" name="My Votes">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <div class="o_portal container mt-3">
+                <div class="row align-items-center bg-white p-2 rounded border shadow-sm">
+                    <div class="col-md-7">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item">
+                                <a href="/my/home" aria-label="Home" title="Home"><i class="fa fa-home"/></a>
+                            </li>
+                            <li class="breadcrumb-item active">
+                                Watchlist (<t t-out="task_count"/>)
+                            </li>
+                        </ol>
+                    </div>
+                    <div class="col-md-5 d-flex justify-content-end align-items-center gap-3">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input js_voted_only_filter"
+                                   type="checkbox"
+                                   id="votedOnlyTasks"
+                                   t-att-checked="voted_only == '1' and 'checked'"
+                                   t-att-data-sortby="sortby"/>
+                            <label class="form-check-label" for="votedOnlyTasks">My Votes Only</label>
+                        </div>
+                        <div t-if="searchbar_sortings" class="dropdown">
+                            <button class="btn btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <span class="text-muted">Sort by:</span>
+                                <t t-out="searchbar_sortings[sortby]['label']"/>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <t t-foreach="searchbar_sortings" t-as="option">
+                                    <a t-att-href="default_url + '?' + keep_query(sortby=option, voted_only=voted_only)"
+                                       t-attf-class="dropdown-item {{sortby == option and 'active'}}">
+                                        <span t-out="searchbar_sortings[option]['label']"/>
+                                    </a>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-4 mt-3">
+                <h3 class="mb-3">Feature Requests</h3>
+                <div class="table-responsive border rounded bg-white shadow-sm">
+                    <table class="table table-hover mb-0">
+                        <thead class="bg-body-tertiary">
+                            <tr class="text-uppercase small fw-bolder">
+                                <th class="ps-3 py-3">Feature</th>
+                                <th class="text-center py-3">Votes</th>
+                                <th class="text-center py-3">Status</th>
+                                <th class="text-end pe-3 py-3">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="votes">
+                                <t t-foreach="votes" t-as="task">
+                                    <tr t-att-class="'o_roadmap_vote_container ' + ('bg-light' if task.is_user_voted else '')"
+                                        t-att-data-id="task.id">
+                                        <td class="ps-3 align-middle">
+                                            <a t-attf-href="/roadmap/feature/{{slug(task)}}" class="fw-bold text-decoration-none text-dark">
+                                                <span t-field="task.name"/>
+                                            </a>
+                                            <span t-attf-class="badge rounded-pill bg-success ms-2 js_voted_badge {{'' if task.is_user_voted else 'd-none'}}"
+                                                  style="font-size: 0.7em;">
+                                                <i class="fa fa-check-circle me-1"/> Voted
+                                            </span>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <span class="badge bg-light text-dark border rounded-pill p-2">
+                                                <i class="fa fa-users me-1 text-muted"/>
+                                                <b class="js_vote_count" t-field="task.vote_count"/>
+                                            </span>
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <span class="badge rounded-pill bg-info text-white px-3" t-field="task.stage_id.name"/>
+                                        </td>
+                                        <td class="text-end pe-3 align-middle">
+                                            <button type="button"
+                                                    t-att-data-task-id="task.id"
+                                                    t-att-data-action="'unvote' if task.is_user_voted else 'vote'"
+                                                    t-attf-class="btn btn-sm fw-bold js_vote_btn {{'btn-danger' if task.is_user_voted else 'btn-primary'}}">
+                                                <t t-if="task.is_user_voted">Revoke Vote</t>
+                                                <t t-else="">Vote for this</t>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </t>
+                            <tr t-else="">
+                                <td colspan="4" class="text-center text-muted py-5">
+                                    <i class="fa fa-folder-open-o fa-2x mb-3 d-block opacity-50"/>
+                                    No roadmap features found matching your criteria.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div t-if="pager" class="o_portal_pager d-flex justify-content-center my-3">
+                    <t t-call="portal.pager"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="remove_project_portal_cards" inherit_id="project.portal_my_home" priority="100">
+        <xpath expr="//t[@t-call='portal.portal_docs_entry'][.//t[contains(@t-value, '/my/projects')]]" position="replace"/>
+        <xpath expr="//t[@t-call='portal.portal_docs_entry'][.//t[contains(@t-value, '/my/tasks')]]" position="replace"/>
+    </template>
+
+    <template id="portal_my_profile" name="My Profile">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="False"/> <div class="o_portal container mt-3">
+                <section class="w-100 py-4">
+                    <div class="row justify-content-center">
+                        <div class="col-12">
+                            <div class="card shadow-sm rounded-4 border-0 bg-view">
+                                <div class="card-body p-4 p-lg-5">
+                                    <div class="d-flex flex-column flex-md-row align-items-center align-items-md-start">
+                                        <div class="flex-shrink-0 mb-4 mb-md-0">
+                                            <img t-attf-src="/web/image/res.users/{{user_id.id}}/avatar_128"
+                                                 alt="User avatar"
+                                                 class="img-thumbnail rounded-4 shadow-sm"
+                                                 style="width: 150px; object-fit: cover;"/>
+                                        </div>
+                                        <div class="flex-grow-1 ms-md-5 w-100 text-center text-md-start">
+                                            <h2 class="fw-bold mb-1" t-out="user_id.name"/>
+                                            <p class="text-muted mb-4">
+                                                <i class="fa fa-building-o me-1"/>
+                                                <t t-out="user_id.email"/>
+                                            </p>
+
+                                            <div class="row g-0 rounded-4 overflow-hidden border bg-body-tertiary mb-4">
+                                                <div class="col-4 p-3 text-center border-end">
+                                                    <div class="small text-muted text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">My Votes</div>
+                                                    <div class="h4 mb-0 fw-bold" t-out="user_voted_count"/>
+                                                </div>
+                                                <div class="col-4 p-3 text-center border-end">
+                                                    <div class="small text-muted text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Total</div>
+                                                    <div class="h4 mb-0 fw-bold" t-out="total_roadmap_count"/>
+                                                </div>
+                                                <div class="col-4 p-3 text-center">
+                                                    <div class="small text-muted text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Influence</div>
+                                                    <div class="h4 mb-0 fw-bold text-primary"><t t-out="influence_rate"/>%</div>
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex flex-column flex-sm-row gap-2">
+                                                <a href="/my/votes" class="btn btn-outline-primary px-4 py-2 flex-grow-1 rounded-pill">
+                                                    <i class="fa fa-list-ul me-2"/> Watchlist
+                                                </a>
+                                                <a href="/roadmap" class="btn btn-primary px-4 py-2 flex-grow-1 rounded-pill shadow-sm">
+                                                    <i class="fa fa-map-o me-2"/> Explore Roadmap
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

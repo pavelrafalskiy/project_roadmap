@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_project_task_public,project.task.public,project.model_project_task,base.group_public,1,0,0,0
+access_project_task_type_public,project.task.type.public,project.model_project_task_type,base.group_public,1,0,0,0
+access_project_task_portal,project.task.portal,project.model_project_task,base.group_portal,1,0,0,0
+access_project_task_type_portal,project.task.type.portal,project.model_project_task_type,base.group_portal,1,0,0,0
